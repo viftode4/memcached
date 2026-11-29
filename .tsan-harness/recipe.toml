@@ -1,0 +1,13 @@
+# bugs' target #4 (28 Nov). No TSan notes in tree. Active branch is `next` (master last moved Jul 2026).
+# Threaded server: listener + workers + LRU maintainer/crawler/slab rebalancer + extstore IO threads.
+# Test cmd uses ";" not "&&": testapp exits 66 once TSan reports, which would skip prove (seen on run 46200310095).
+# Build must include timedrun: t/lib/MemcachedTest.pm:362 execs $builddir/timedrun; without it every .t fails with "memcached not running" (run 46211631690).
+# Known TSan reports to dedup against: #1333 (extstore), #1335 (open); #1072, #1076 (closed). libevent is uninstrumented (system package).
+name = "memcached"
+repo = "https://github.com/memcached/memcached"
+commit = "9169bcaacbb2a11859fe6a7fc3a370a1385bf9a2"
+apt = ["libevent-dev"]
+build = "./autogen.sh && ./configure --enable-extstore && make -j2 memcached memcached-debug sizes testapp timedrun"
+test = "./sizes; ./testapp; prove t"
+runs = 12
+timeout = 1500
